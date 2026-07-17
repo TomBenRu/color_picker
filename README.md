@@ -38,6 +38,19 @@ uv run python -m color_picker
 uv run --extra dev pytest
 ```
 
+## Als EXE verpacken (Windows)
+
+Voraussetzung: die Dev-Abhängigkeiten sind installiert (`uv sync`).
+
+```bash
+uv run pyinstaller ColorPicker.spec
+```
+
+Ergebnis: `dist/ColorPicker.exe` – ein einzelnes Fenster-Programm ohne Konsole.
+Die Konfiguration steht in `ColorPicker.spec` (dort lässt sich z. B. ein eigenes
+Icon über `icon=` eintragen). Wer lieber eine grafische Oberfläche bevorzugt, kann
+stattdessen `uv run auto-py-to-exe` starten.
+
 ## Projektstruktur
 
 ```

@@ -15,9 +15,22 @@ dev = [
     "pytest>=8",
 ]
 
+[tool.uv]
+# Hardlinks vom uv-Cache in dieses venv schlagen in dieser Umgebung fehl
+# (os error 396); uv daher anweisen, die Dateien zu kopieren statt zu verlinken.
+link-mode = "copy"
+# Das bottle-0.13.4-Wheel legt bottle.py fälschlich unter .data/scripts ab, wodurch
+# "import bottle" fehlschlägt. Aus dem sdist bauen installiert das Modul korrekt.
+no-binary-package = ["bottle"]
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "auto-py-to-exe>=2.50.1",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/color_picker"]
