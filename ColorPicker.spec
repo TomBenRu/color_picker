@@ -11,7 +11,10 @@ a = Analysis(
     ["run_color_picker.py"],
     pathex=["src"],
     binaries=[],
-    datas=[],
+    datas=[
+        # App-Icon mitbündeln, damit es zur Laufzeit (Fenster/Taskleiste) verfügbar ist.
+        ("src/color_picker/assets/icon.ico", "color_picker/assets"),
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -60,5 +63,5 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=None,              # optional: "pfad/zum/icon.ico"
+    icon="src/color_picker/assets/icon.ico",
 )
