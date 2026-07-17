@@ -1,0 +1,23 @@
+[project]
+name = "color-picker"
+version = "0.1.0"
+description = "Desktop-Color-Picker mit PySide6: Farben vom Bildschirm aufnehmen, umrechnen und kopieren."
+requires-python = ">=3.14"
+dependencies = [
+    "pyside6>=6.7",
+]
+
+[project.scripts]
+color-picker = "color_picker.app:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/color_picker"]
