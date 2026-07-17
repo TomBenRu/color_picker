@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QFrame,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -54,6 +55,11 @@ class MainWindow(QWidget):
         self._on_top = QCheckBox("Immer im Vordergrund")
         self._on_top.toggled.connect(self._toggle_on_top)
         controls.addWidget(self._on_top)
+
+        self._minimize_on_pick = QCheckBox("Fenster beim Aufnehmen minimieren")
+        self._minimize_on_pick.setChecked(True)
+        controls.addWidget(self._minimize_on_pick)
+
         controls.addStretch(1)
         header.addLayout(controls, 1)
 
@@ -63,7 +69,6 @@ class MainWindow(QWidget):
         rgb_box, self._rgb_rows = self._make_slider_group(
             "RGB", [("R", 0, 255), ("G", 0, 255), ("B", 0, 255)], self._on_rgb_changed
         )
-        root.addWidget(rgb_box)
 
         # CMYK-Gruppe
         cmyk_box, self._cmyk_rows = self._make_slider_group(
@@ -72,7 +77,6 @@ class MainWindow(QWidget):
             self._on_cmyk_changed,
             suffix=" %",
         )
-        root.addWidget(cmyk_box)
 
         # HSV-Gruppe
         hsv_box, self._hsv_rows = self._make_slider_group(
@@ -80,7 +84,6 @@ class MainWindow(QWidget):
             [("H", 0, 360), ("S", 0, 100), ("V", 0, 100)],
             self._on_hsv_changed,
         )
-        root.addWidget(hsv_box)
 
         # HSL-Gruppe
         hsl_box, self._hsl_rows = self._make_slider_group(
@@ -88,7 +91,16 @@ class MainWindow(QWidget):
             [("H", 0, 360), ("S", 0, 100), ("L", 0, 100)],
             self._on_hsl_changed,
         )
-        root.addWidget(hsl_box)
+
+        # Farbmodell-Gruppen 2-spaltig anordnen (platzsparend auf kleinen Monitoren).
+        grid = QGridLayout()
+        grid.addWidget(rgb_box, 0, 0)
+        grid.addWidget(cmyk_box, 0, 1)
+        grid.addWidget(hsv_box, 1, 0)
+        grid.addWidget(hsl_box, 1, 1)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
+        root.addLayout(grid)
 
         # Kopier-Bereich
         copy_box = QGroupBox("Werte kopieren")
@@ -178,7 +190,16 @@ class MainWindow(QWidget):
     # --- Aktionen --------------------------------------------------------
 
     def _start_picking(self) -> None:
-        self.showMinimized()
+        if self._minimize_on_pick.isChecked():
+            # Erst minimieren, dann warten, bis das Fenster wirklich verschwunden
+            # ist – sonst enthält der eingefrorene Screenshot das Fenster noch und
+            # das Overlay flackert nur, statt sauber zu minimieren.
+            self.showMinimized()
+            QTimer.singleShot(200, self._open_picker)
+        else:
+            self._open_picker()
+
+    def _open_picker(self) -> None:
         self._picker = ScreenPicker()
         self._picker.color_picked.connect(self._on_color_picked)
         self._picker.cancelled.connect(self._on_pick_cancelled)
